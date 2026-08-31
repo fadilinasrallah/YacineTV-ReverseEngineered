@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title description">
+  <title id="title">YacineTV Reverse-Engineered System Architecture</title>
+  <desc id="description">End-to-end architecture pipeline showing encrypted API decryption, SSRF-filtered HLS stream manifest rewriting, and the real-time synchronized watch-party state engine.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#edf2f7"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#7c3aed"/>
+    </marker>
+    <style>
+      .title { font: 700 34px Inter, system-ui, Segoe UI, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 16px Inter, system-ui, Segoe UI, sans-serif; fill: #475569; }
+      .lane-label { font: 700 15px Inter, system-ui, Segoe UI, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; }
+      .card-title { font: 700 18px Inter, system-ui, Segoe UI, sans-serif; fill: #0f172a; }
+      .card-copy { font: 400 13.5px Inter, system-ui, Segoe UI, sans-serif; fill: #475569; line-height: 1.4; }
+      .tag { font: 600 12px Inter, system-ui, Segoe UI, sans-serif; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; filter: url(#shadow); rx: 14; }
+      .card-ingress { fill: #f8fafc; stroke: #94a3b8; }
+      .card-proto { fill: #eff6ff; stroke: #60a5fa; }
+      .card-hls { fill: #ecfdf5; stroke: #34d399; }
+      .card-sync { fill: #f5f3ff; stroke: #a78bfa; }
+      .card-delivery { fill: #faf5ff; stroke: #c084fc; }
+      .arrow { fill: none; stroke: #475569; stroke-width: 2.5; marker-end: url(#arrow); }
+      .arrow-b { fill: none; stroke: #2563eb; stroke-width: 2.5; marker-end: url(#arrow-blue); }
+      .arrow-g { fill: none; stroke: #059669; stroke-width: 2.5; marker-end: url(#arrow-green); }
+      .arrow-p { fill: none; stroke: #7c3aed; stroke-width: 2.5; marker-end: url(#arrow-purple); }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="1080" rx="24" fill="url(#background)"/>
+
+  <!-- Header -->
+  <text x="60" y="55" class="title">YacineTV Reverse-Engineered Architecture</text>
+  <text x="60" y="85" class="subtitle">Decoupled streaming pipeline: Protocol XOR decryption, SSRF-filtered HLS proxy, and synchronized watch-party state engine</text>
+
+  <!-- Top Ingress Stage -->
+  <g transform="translate(60, 115)">
+    <!-- Client Ingress -->
+    <rect x="0" y="0" width="340" height="110" class="card card-ingress"/>
+    <text x="170" y="32" text-anchor="middle" class="card-title">Client Ingress</text>
+    <text x="170" y="58" text-anchor="middle" class="card-copy">HLS Video Player, Match Catalog UI,</text>
+    <text x="170" y="78" text-anchor="middle" class="card-copy">and Real-time Watch-Party Chat</text>
+    <text x="170" y="98" text-anchor="middle" class="tag" fill="#64748b">HTTP/1.1 &amp; WebSocket Transport</text>
+
+    <path d="M340 55 H440" class="arrow"/>
+
+    <!-- Security & Auth Gateway -->
+    <rect x="440" y="0" width="360" height="110" class="card card-ingress"/>
+    <text x="620" y="32" text-anchor="middle" class="card-title">Security &amp; Auth Gateway</text>
+    <text x="620" y="58" text-anchor="middle" class="card-copy">Passkey Cookie Auth &amp; HMAC Session Signer</text>
+    <text x="620" y="78" text-anchor="middle" class="card-copy">Helmet Headers &amp; Sliding-Window Rate Gates</text>
+    <text x="620" y="98" text-anchor="middle" class="tag" fill="#475569">Zero-Trust Parameter Validation</text>
+
+    <path d="M800 55 H900" class="arrow"/>
+
+    <!-- Request Router -->
+    <rect x="900" y="0" width="260" height="110" class="card card-ingress"/>
+    <text x="1030" y="42" text-anchor="middle" class="card-title">Route Dispatcher</text>
+    <text x="1030" y="68" text-anchor="middle" class="card-copy">API Catalog / Proxy / WebSocket</text>
+    <text x="1030" y="90" text-anchor="middle" class="tag" fill="#2563eb">Express &amp; Socket.IO Router</text>
+  </g>
+
+  <!-- Route Branches Connecting Top to Lanes -->
+  <path d="M1090 225 V305" class="arrow-b"/>
+  <path d="M1120 225 V580" class="arrow-g"/>
+  <path d="M1150 225 V855" class="arrow-p"/>
+
+  <!-- ========================================================================= -->
+  <!-- LANE 1: Encrypted Protocol & Catalog Route (Blue) -->
+  <!-- ========================================================================= -->
+  <g transform="translate(60, 270)">
+    <rect x="0" y="0" width="1480" height="230" rx="16" fill="#f0f7ff" stroke="#bfdbfe" stroke-width="1.5"/>
+    <text x="25" y="30" class="lane-label" fill="#1d4ed8">Lane 1: Encrypted Protocol &amp; Catalog Route</text>
+
+    <!-- Step 1.1 -->
+    <rect x="25" y="50" width="310" height="150" class="card card-proto"/>
+    <text x="180" y="85" text-anchor="middle" class="card-title">1. Upstream Handshake</text>
+    <text x="180" y="115" text-anchor="middle" class="card-copy">Fetch encrypted catalog endpoints</text>
+    <text x="180" y="135" text-anchor="middle" class="card-copy">Inject mobile User-Agent headers</text>
+    <text x="180" y="160" text-anchor="middle" class="tag" fill="#1e40af">/events, /categories, /channels</text>
+
+    <path d="M335 125 H385" class="arrow-b"/>
+
+    <!-- Step 1.2 -->
+    <rect x="385" y="50" width="310" height="150" class="card card-proto"/>
+    <text x="540" y="85" text-anchor="middle" class="card-title">2. Timestamp Extraction</text>
+    <text x="540" y="115" text-anchor="middle" class="card-copy">Extract ephemeral timestamp header (t)</text>
+    <text x="540" y="135" text-anchor="middle" class="card-copy">Compute dynamic XOR key stream:</text>
+    <text x="540" y="160" text-anchor="middle" class="tag" fill="#1e40af">key = staticSecret + timestamp</text>
+
+    <path d="M695 125 H745" class="arrow-b"/>
+
+    <!-- Step 1.3 -->
+    <rect x="745" y="50" width="310" height="150" class="card card-proto"/>
+    <text x="900" y="85" text-anchor="middle" class="card-title">3. Byte-Level XOR Decrypt</text>
+    <text x="900" y="115" text-anchor="middle" class="card-copy">Base64 decode ciphertext payload</text>
+    <text x="900" y="135" text-anchor="middle" class="card-copy">Cycle key stream &amp; XOR each byte</text>
+    <text x="900" y="160" text-anchor="middle" class="tag" fill="#1e40af">O(n) native Buffer decryption</text>
+
+    <path d="M1055 125 H1105" class="arrow-b"/>
+
+    <!-- Step 1.4 -->
+    <rect x="1105" y="50" width="350" height="150" class="card card-proto"/>
+    <text x="1280" y="85" text-anchor="middle" class="card-title">4. Deserialized Catalog</text>
+    <text x="1280" y="115" text-anchor="middle" class="card-copy">Sanitize image logos and league tags</text>
+    <text x="1280" y="135" text-anchor="middle" class="card-copy">In-memory sliding TTL event cache</text>
+    <text x="1280" y="160" text-anchor="middle" class="tag" fill="#1e40af">Structured JSON Delivered to Client</text>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- LANE 2: HLS Stream Proxy & Manifest Rewriter (Green) -->
+  <!-- ========================================================================= -->
+  <g transform="translate(60, 525)">
+    <rect x="0" y="0" width="1480" height="230" rx="16" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+    <text x="25" y="30" class="lane-label" fill="#047857">Lane 2: HLS Stream Proxy &amp; Manifest Rewriter</text>
+
+    <!-- Step 2.1 -->
+    <rect x="25" y="50" width="310" height="150" class="card card-hls"/>
+    <text x="180" y="85" text-anchor="middle" class="card-title">1. SSRF Safety Filter</text>
+    <text x="180" y="115" text-anchor="middle" class="card-copy">Verify upstream target URL</text>
+    <text x="180" y="135" text-anchor="middle" class="card-copy">Block loopbacks &amp; private subnets:</text>
+    <text x="180" y="160" text-anchor="middle" class="tag" fill="#065f46">127.0.0.0/8, 10.0.0.0/8, 172.16/12, 192.168/16</text>
+
+    <path d="M335 125 H385" class="arrow-g"/>
+
+    <!-- Step 2.2 -->
+    <rect x="385" y="50" width="310" height="150" class="card card-hls"/>
+    <text x="540" y="85" text-anchor="middle" class="card-title">2. Upstream Manifest Fetch</text>
+    <text x="540" y="115" text-anchor="middle" class="card-copy">Fetch master/media .m3u8 playlist</text>
+    <text x="540" y="135" text-anchor="middle" class="card-copy">Bind session (sid) and headers</text>
+    <text x="540" y="160" text-anchor="middle" class="tag" fill="#065f46">Dynamic Token Expiration (expiresAt)</text>
+
+    <path d="M695 125 H745" class="arrow-g"/>
+
+    <!-- Step 2.3 -->
+    <rect x="745" y="50" width="310" height="150" class="card card-hls"/>
+    <text x="900" y="85" text-anchor="middle" class="card-title">3. Dynamic Manifest Rewriter</text>
+    <text x="900" y="115" text-anchor="middle" class="card-copy">Resolve relative chunks &amp; keys to absolute</text>
+    <text x="900" y="135" text-anchor="middle" class="card-copy">Rewrite #EXTINF &amp; URI attributes</text>
+    <text x="900" y="160" text-anchor="middle" class="tag" fill="#065f46">/proxy/hls?sid=...&amp;url=...</text>
+
+    <path d="M1055 125 H1105" class="arrow-g"/>
+
+    <!-- Step 2.4 -->
+    <rect x="1105" y="50" width="350" height="150" class="card card-hls"/>
+    <text x="1280" y="85" text-anchor="middle" class="card-title">4. Chunk Stream Pipeline</text>
+    <text x="1280" y="115" text-anchor="middle" class="card-copy">Pipe video/MP2T chunks to client</text>
+    <text x="1280" y="135" text-anchor="middle" class="card-copy">Strict MIME header enforcement</text>
+    <text x="1280" y="160" text-anchor="middle" class="tag" fill="#065f46">Seamless Cross-Origin Playback</text>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- LANE 3: Real-Time Watch-Party State Engine (Purple) -->
+  <!-- ========================================================================= -->
+  <g transform="translate(60, 780)">
+    <rect x="0" y="0" width="1480" height="230" rx="16" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+    <text x="25" y="30" class="lane-label" fill="#6d28d9">Lane 3: Real-Time Watch-Party State Engine</text>
+
+    <!-- Step 3.1 -->
+    <rect x="25" y="50" width="310" height="150" class="card card-sync"/>
+    <text x="180" y="85" text-anchor="middle" class="card-title">1. Room State Lifecycle</text>
+    <text x="180" y="115" text-anchor="middle" class="card-copy">Collision-resistant room code (XXXX-0000)</text>
+    <text x="180" y="135" text-anchor="middle" class="card-copy">Deterministic join, leave, kick &amp; ban rules</text>
+    <text x="180" y="160" text-anchor="middle" class="tag" fill="#5b21b6">Auto-cleanup on empty rooms</text>
+
+    <path d="M335 125 H385" class="arrow-p"/>
+
+    <!-- Step 3.2 -->
+    <rect x="385" y="50" width="310" height="150" class="card card-sync"/>
+    <text x="540" y="85" text-anchor="middle" class="card-title">2. Host Control Enforcement</text>
+    <text x="540" y="115" text-anchor="middle" class="card-copy">Host-only channel/event switching</text>
+    <text x="540" y="135" text-anchor="middle" class="card-copy">Host privilege handover &amp; member eviction</text>
+    <text x="540" y="160" text-anchor="middle" class="tag" fill="#5b21b6">AssertHost Role Verification</text>
+
+    <path d="M695 125 H745" class="arrow-p"/>
+
+    <!-- Step 3.3 -->
+    <rect x="745" y="50" width="310" height="150" class="card card-sync"/>
+    <text x="900" y="85" text-anchor="middle" class="card-title">3. Playback Synchronization</text>
+    <text x="900" y="115" text-anchor="middle" class="card-copy">Synchronize seek, pause, and liveEdge</text>
+    <text x="900" y="135" text-anchor="middle" class="card-copy">Sliding-window sync rate limiter</text>
+    <text x="900" y="160" text-anchor="middle" class="tag" fill="#5b21b6">liveLatency &amp; Position Alignment</text>
+
+    <path d="M1055 125 H1105" class="arrow-p"/>
+
+    <!-- Step 3.4 -->
+    <rect x="1105" y="50" width="350" height="150" class="card card-sync"/>
+    <text x="1280" y="85" text-anchor="middle" class="card-title">4. Real-Time Chat &amp; Reactions</text>
+    <text x="1280" y="115" text-anchor="middle" class="card-copy">Allow-listed reactions (like, heart, fire)</text>
+    <text x="1280" y="135" text-anchor="middle" class="card-copy">Sanitized display names &amp; message caps</text>
+    <text x="1280" y="160" text-anchor="middle" class="tag" fill="#5b21b6">Synchronized Multi-User Experience</text>
+  </g>
+</svg>
